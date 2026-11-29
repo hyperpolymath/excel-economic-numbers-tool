@@ -26,12 +26,6 @@ gnu-grep = "latest"
 [env]
 # Common environment variables
 
-[tasks.build]
-run = "cargo build --release"
-
-[tasks.test]
-run = "cargo test"
-
 [tasks.lint]
 run = "bun install --frozen-lockfile && bunx --no-install --bun prettier --check ."
 
