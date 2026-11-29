@@ -93,8 +93,8 @@ include("../../src/julia/formulas/lorenz.jl")
         # P90/P10 ratio
         ratio = percentile_ratio(incomes, 90, 10)
 
-        # P90 ≈ 90k, P10 ≈ 10k, ratio ≈ 9
-        @test ratio ≈ 9.0 atol=0.5
+        # With linear interpolation, P90 = 90,100 and P10 = 10,900.
+        @test ratio ≈ 90_100 / 10_900
     end
 
     @testset "Palma Ratio" begin
