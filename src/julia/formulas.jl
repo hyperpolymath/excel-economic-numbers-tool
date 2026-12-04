@@ -107,11 +107,9 @@ function gini_coefficient(incomes::Vector{<:Real})::Float64
     sorted_incomes = sort(Float64.(incomes))
     n = length(sorted_incomes)
 
-    cumulative_sum = cumsum(sorted_incomes)
-    indices = collect(0:(n-1))
-    weighted_sum = sum((n .- indices) .* sorted_incomes)
+    weighted_sum = sum(i * income for (i, income) in enumerate(sorted_incomes))
 
-    return (2.0 * weighted_sum) / (n * cumulative_sum[end]) - (n + 1.0) / n
+    return (2.0 * weighted_sum) / (n * sum(sorted_incomes)) - (n + 1.0) / n
 end
 
 """
