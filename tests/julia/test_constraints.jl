@@ -85,8 +85,19 @@ include("../../src/julia/formulas/constraints.jl")
         x = get_variable(system, "X")
         y = get_variable(system, "Y")
 
-        @test x ≈ 6.0 atol=0.2
-        @test y ≈ 4.0 atol=0.2
+        @test x ≈ 6.0
+        @test y ≈ 4.0
+        @test check_constraints(system)
+    end
+
+    @testset "Inconsistent Fixed Constraint" begin
+        system = ConstraintSystem()
+        add_constraint(system, "c1", "X = 1", ["X"], [1.0], 1.0)
+        add_constraint(system, "c2", "Y = 2", ["Y"], [1.0], 2.0)
+        set_variable(system, "X", 0.0; fixed = true)
+
+        @test !solve_constraints(system; max_iterations = 2)
+        @test get_variable(system, "X") == 0.0
     end
 
     @testset "Check Constraints" begin

@@ -9,8 +9,7 @@ Supports literate programming approach where users define relationships
 and the system maintains consistency.
 """
 
-using LinearAlgebra
-using SparseArrays
+using LinearAlgebra: ColumnNorm, qr
 
 """
     Constraint
@@ -152,56 +151,43 @@ function solve_constraints(
         end
     end
 
-    # Build system of equations: Ax = b
-    # But we need to handle fixed variables
-
-    free_vars = setdiff(all_vars, system.fixed)
-    n_constraints = length(system.constraints)
-    n_free = length(free_vars)
-
-    if n_free == 0
-        # All variables fixed, just check consistency
+    free_vars = sort!(collect(setdiff(all_vars, system.fixed)))
+    if isempty(free_vars)
         return check_constraints(system, tolerance)
     end
 
-    # Iterative solver (Gauss-Seidel style)
-    for iteration = 1:max_iterations
-        max_change = 0.0
-
-        for constraint in system.constraints
-            # For each constraint, try to adjust one free variable to satisfy it
-            residual = constraint.rhs
-
-            # Calculate current value: Σ(coef * var)
-            for (i, var) in enumerate(constraint.variables)
-                residual -= constraint.coefficients[i] * system.variables[var]
-            end
-
-            # If residual is small enough, constraint is satisfied
-            if abs(residual) < tolerance
-                continue
-            end
-
-            # Find a free variable to adjust
-            adjusted = false
-            for (i, var) in enumerate(constraint.variables)
-                if var in free_vars && constraint.coefficients[i] != 0
-                    # Adjust this variable
-                    adjustment = residual / constraint.coefficients[i]
-                    system.variables[var] += adjustment
-                    max_change = max(max_change, abs(adjustment))
-                    adjusted = true
-                    break
-                end
-            end
-
-            if !adjusted
-                @warn "Could not adjust constraint" constraint.name
+    # Move fixed terms to the right-hand side and solve for the free variables.
+    columns = Dict(var => col for (col, var) in enumerate(free_vars))
+    coefficients = zeros(length(system.constraints), length(free_vars))
+    rhs = zeros(length(system.constraints))
+    for (row, constraint) in enumerate(system.constraints)
+        rhs[row] = constraint.rhs
+        for (var, coef) in zip(constraint.variables, constraint.coefficients)
+            if var in system.fixed
+                rhs[row] -= coef * system.variables[var]
+            else
+                coefficients[row, columns[var]] += coef
             end
         end
+    end
 
-        # Check for convergence
-        if max_change < tolerance
+    # A correction uses all equations at once, so coupled rows cannot undo each
+    # other. Pivoted QR also handles redundant or underdetermined constraints.
+    solution = [system.variables[var] for var in free_vars]
+    factorization = qr(coefficients, ColumnNorm())
+    for iteration = 1:max_iterations
+        residual = rhs - coefficients * solution
+        if any(r -> abs(r) > tolerance, residual)
+            updated = solution + factorization \ residual
+            updated == solution && break
+            solution = updated
+            for (var, value) in zip(free_vars, solution)
+                system.variables[var] = value
+            end
+            residual = rhs - coefficients * solution
+        end
+
+        if all(r -> abs(r) <= tolerance, residual)
             @info "Constraint system converged" iteration
             return true
         end
