@@ -50,6 +50,8 @@ workflows:
         - 'denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed'
         - 'julia-actions/setup-julia@da908477b5db94c10ffce8cfea9f2b3b9d5db687'
         - 'r-lib/actions@1e03434f9fdf4224c0fdecbfa86c12cc9505979a'
+    '.github/workflows/label-triage.yml': []
+    '.github/workflows/labels.yml': []
     '.github/workflows/mirror.yml':
         - 'metadatastician/standards@4fb583bb942612809c1db3b050d90b1aec7dff19'
     '.github/workflows/pages.yml':
