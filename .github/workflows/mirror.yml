@@ -12,6 +12,8 @@ permissions:
   contents: read
 jobs:
   mirror:
-    uses: metadatastician/standards/.github/workflows/mirror-reusable.yml@8f2ee50841e216cd8c192eeb68953118190f105c
-    secrets: inherit
+    # Switched off on purpose: this job pushes the code to other hosting sites.
+    # To turn it on, remove the next line.
+    if: false
+    uses: metadatastician/standards/.github/workflows/mirror-reusable.yml@4fb583bb942612809c1db3b050d90b1aec7dff19
     secrets: inherit

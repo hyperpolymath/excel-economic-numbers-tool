@@ -14,8 +14,9 @@ permissions:
   id-token: write
 jobs:
   scorecard:
-    uses: metadatastician/standards/.github/workflows/scorecard-reusable.yml@8f2ee50841e216cd8c192eeb68953118190f105c
+    uses: metadatastician/standards/.github/workflows/scorecard-reusable.yml@4fb583bb942612809c1db3b050d90b1aec7dff19
     permissions:
       contents: read
       security-events: write
       id-token: write
+      actions: read
